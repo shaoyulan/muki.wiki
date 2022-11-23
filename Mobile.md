@@ -16,7 +16,7 @@ function appReady(){
    var $appReady = new AppReady();
    $appReady.action(config);
 }
-
+```
 
 
 #### 原生主動呼叫 ####
