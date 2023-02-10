@@ -1,10 +1,8 @@
-#### 下滑時載入更多的處理邏輯 ####
+#### 避免Action瞬間切換的控制 ####
 
 * 示例
 ```javascript
 /**
- * 避免Action瞬間切換的控制
- * 
  * @param {Object} config
  * @property {Number} config.startDelay - 開始執行前的delay (default: 600ms)
  * @property {Number} config.waitMinTime - 最少要等候的時間 (default: 600ms)
