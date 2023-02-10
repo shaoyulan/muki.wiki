@@ -1,6 +1,71 @@
 #### 下滑時載入更多的處理邏輯 ####
 
 * 示例
+```javascript
+/**
+ * 避免Action瞬間切換的控制
+ * 
+ * @param {Object} config
+ * @property {Number} config.startDelay - 開始執行前的delay (default: 600ms)
+ * @property {Number} config.waitMinTime - 最少要等候的時間 (default: 600ms)
+ * @property {Function} config.onStart
+ * @property {Function} config.onStop
+ * 
+ * @returns {object} 
+ */
+function useDontFlashActionControl(config){
+    
+    var dontFlashPromise = '';
+    var StartTimeout;
+
+    function start(){
+        StartTimeout = setTimeout(function(){
+            // onStart
+            if ( 'function' === typeof config.onStart ) {
+                config.onStart()
+            }
+    
+            // 至少顯示一小段時間，不要閃一下
+            dontFlashPromise = new Promise(resolve => {
+                setTimeout(()=>{
+                    resolve()
+                }, config.waitMinTime || 600)
+            })
+    
+        }, config.startDelay || 600)
+    }
+
+    function _stop(){
+        // onClose
+        if ( 'function' === typeof config.onStop ) {
+            config.onStop()
+        }
+    }
+
+    // stop callback
+    function stop(){
+        clearTimeout(StartTimeout)
+
+        // hide loading
+        if ( !dontFlashPromise ) {
+            _stop()
+        } else {
+            dontFlashPromise.then(()=>{
+                _stop()
+            })
+        }
+    }
+
+    return {
+        start,
+        stop
+    }
+}
+```
+
+#### 下滑時載入更多的處理邏輯 ####
+
+* 示例
 
 ```javascript
 /**
@@ -37,6 +102,7 @@ function scrollContentCanLoadMore(scrollElement, callback){
 
 }
 ```
+
 
 
 #### 開啟網頁版地圖並顯示路線 ####
