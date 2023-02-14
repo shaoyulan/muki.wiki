@@ -1,3 +1,48 @@
+#### 物件轉換為FormData ####
+
+* 示例
+```javascript
+/**
+ * 物件轉換為FormData
+ * 
+ * @param {*} obj 
+ * @param {*} form 
+ * @param {*} namespace 
+ * @returns 
+ * 
+ * @see https://stackoverflow.com/a/64873325/20237601
+ * @see https://gist.github.com/ghinda/8442a57f22099bdb2e34
+ */
+function transformToFormData(obj, form, namespace) {
+    var fd = form || new FormData();
+    var formKey;
+
+    for(var property in obj) {
+        if(obj.hasOwnProperty(property)) {
+
+            if(namespace) {
+                formKey = namespace + '[' + property + ']';
+            } else {
+                formKey = property;
+            }
+            
+            // if the property is an object, but not a File,
+            // use recursivity.
+            if(typeof obj[property] === 'object' && !(obj[property] instanceof File)) {
+            
+                transformToFormData(obj[property], fd, formKey);
+            
+            } else {
+                // if it's a string or a File object
+                fd.append(formKey, obj[property]);
+            }
+        }
+    }
+
+    return fd;
+}
+```
+
 #### 避免Action瞬間切換的控制 ####
 
 * 示例
