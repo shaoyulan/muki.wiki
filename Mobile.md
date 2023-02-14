@@ -1,5 +1,25 @@
 #### 前端主動呼叫 ####
 
+#### 通知原生程式，Inapp內的視窗若按X，要返回的app網址 ####
+
+|  調用函數 | 返回 | 說明 |
+|  ---- | ----  | ---- |
+| _set_back_url(url_link) | 無 | 通知原生程式，Inapp內的視窗若按X，要返回的app網址 |
+
+* 示例
+
+```javascript
+function _set_back_url(url_link) {
+    if(url_link != ''){
+        var config = {
+            url_link,
+        };
+        var $setBackUrl = new SetBackUrl();
+        $setBackUrl.action(config);
+    }
+}
+```
+
 #### 通知原生程式，App端JS已經準備就緒 ####
 
 |  調用函數 | 返回 | 說明 |
