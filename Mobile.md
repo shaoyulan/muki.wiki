@@ -54,3 +54,31 @@ function onEnterForeground(){
    // 自定義後續邏輯
 }
 ```
+
+#### Framework7 ####
+
+#### F7 App 路由設定返回網址 ####
+
+|  調用函數 | 返回 | 說明 |
+|  ---- | ----  | ---- |
+| setBackUrlAndNavigate() | 無 |  |
+
+* 示例
+
+```javascript
+/**
+ * F7 App 路由設定返回網址
+ * @param {String} backUrl - 當返回時的網址
+ * @param {String} toUrl -目前要去的網址
+ */
+export function setBackUrlAndNavigate(backUrl, toUrl){
+    f7.view.main.router.updateCurrentUrl(backUrl)
+
+    f7.view.main.router.once('pageAfterIn', function(){
+        // 清掉f7前一頁
+        f7.view.main.router.removePage($$('.page-previous'))
+    })
+
+    f7.view.main.router.navigate(toUrl)
+}
+```
