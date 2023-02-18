@@ -1,3 +1,76 @@
+#### 啟用 dragScroll 效果 ####
+* 示例
+```javascript
+/**
+ * 啟用 dragScroll 效果
+ * @param {HTMLElement} scrollEl 
+ * @param {Object} config 
+ * @param {Function} config.onMouseUp 
+ * @param {Function} config.onMouseDown
+ */
+export function bindDragScroll(scrollEl, config){
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+    
+    config = config || {}
+
+    if ( !scrollEl ) return;
+
+    function getData(){
+        var scrollableTotal = scrollEl.scrollWidth - scrollEl.clientWidth;
+        var scrolledPercent = scrollEl.scrollLeft / scrollableTotal;
+
+        return {
+            scrolledPercent
+        }
+    }
+
+    scrollEl.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX - scrollEl.offsetLeft;
+        scrollLeft = scrollEl.scrollLeft;
+
+        if ( 'function' == typeof config.onMouseUp ) {
+            config.onMouseDown(getData());
+        }
+    });
+    scrollEl.addEventListener('mouseleave', () => {
+        isDown = false;
+    });
+    scrollEl.addEventListener('mouseup', () => {
+        isDown = false;
+        
+        setTimeout(function(){
+            if ( !isDown ) {
+                scrollEl.classList.remove('dragging');
+            }
+        }, 1)
+
+        if ( 'function' == typeof config.onMouseUp ) {
+            config.onMouseUp(getData());
+        }
+    });
+    scrollEl.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+
+        if ( $(e.target).closest('.dragscroll_enable_select').length ) {
+            // 開放游標選擇文字功能
+            return
+        }
+
+        scrollEl.classList.add('dragging');
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const x = e.pageX - scrollEl.offsetLeft;
+        const walk = (x - startX) * 3; //scroll-fast
+        scrollEl.scrollLeft = scrollLeft - walk;
+    });
+}
+```
+
 #### 物件轉換為FormData ####
 
 * 示例
