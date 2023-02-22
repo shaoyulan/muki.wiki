@@ -114,3 +114,145 @@ export function setBackUrlAndNavigate(backUrl, toUrl){
     f7.view.main.router.navigate(toUrl)
 }
 ```
+
+#### F7 App 生成Picker Vue版本 ####
+
+|  調用函數 | 返回 | 說明 |
+|  ---- | ----  | ---- |
+| createF7PickerVue() | 無 |  |
+
+* 示例
+
+```javascript
+/**
+ * 建立F7 picker Vue
+ * @param {Object} config 
+ * @param {HTMLElement} config.triggerElement - 觸發picker開啟的元素
+ * @param {Function} config.onValueSet - (新value被設定的callback) 
+ * @param {Object} config.picker - (傳入f7 picker的設定值) 
+ * 
+ * @returns {ReactiveObject} return
+ * @property {Object} return.picker - F7 picker
+ * @property {Array} return.value - Reactive Picker Value 
+ * @property {Array} return.displayValue - Reactive Picker DisplayValue 
+ */
+export function createF7PickerVue(config){
+
+    var oriOnValueSet = config.onValueSet || function(){};
+
+    var returnObj = reactive({
+        picker:{},
+        value:[],
+        displayValue:[]
+    })
+
+    var finalConfig = {
+        ...config,
+        onValueSet(picker, value, displayValue){
+
+            returnObj.value = value;
+            returnObj.displayValue = displayValue;
+            
+            oriOnValueSet(picker, value, displayValue)
+        }
+    }
+
+    var picker = createF7Picker(finalConfig);
+
+    watch(()=> returnObj.value, ()=>{
+
+        // 重設值時，生成新picker
+        if ( !returnObj.value || (Array.isArray(returnObj.value) && returnObj.value.length == 0) ){
+            if ( picker.initialized ) {
+                
+                if ( picker.destroy ){
+                    picker.destroy()
+                }
+    
+                returnObj.picker = picker = createF7Picker(finalConfig)
+            }
+        } else {
+            picker.setValue(returnObj.value)
+        }
+
+    })
+
+    returnObj.pciker = picker;
+
+    return returnObj
+}
+```
+
+#### F7 App 生成Picker ####
+
+|  調用函數 | 返回 | 說明 |
+|  ---- | ----  | ---- |
+| createF7Picker() | 無 |  |
+
+* 示例
+
+```javascript
+/**
+ * 建立F7 picker
+ * @param {Object} config 
+ * @param {HTMLElement} config.triggerElement - 觸發picker開啟的元素
+ * @param {Function} config.onValueSet - (新value被設定的callback) 
+ * @param {Object} config.picker - (傳入f7 picker的設定值) 
+ * @returns {Object} F7 picker
+ */
+export function createF7Picker(config){
+
+    // 建立虛擬input
+    var vInput = document.createElement('input');
+    var f7PickerConfig = config.picker || {};
+    var defaultValue = Array.isArray(f7PickerConfig.value) ? f7PickerConfig.value : '';
+
+    f7PickerConfig.inputEl = vInput
+
+    function onValueSet(picker, value, displayValue){
+        if ( 'function' === typeof config.onValueSet ) {
+            config.onValueSet(picker, value, displayValue)
+        }
+    }
+
+    function getDisplayValueFromValue(value){
+        if (!value) return [];
+        if (!Array.isArray(value)) return [];
+        if (!f7PickerConfig.cols) return [];
+        if (!Array.isArray(f7PickerConfig.cols)) return [];
+        if (f7PickerConfig.cols.length !== value.length ) return [];
+
+        return value.map(function(val, idx){
+            var resultVal = '';
+
+            f7PickerConfig.cols[idx].values.some(function(colVal, idx){
+                if ( colVal == val ){
+                    resultVal =  f7PickerConfig.cols[idx].displayValues[idx]
+                }
+            })
+
+            return resultVal
+        })
+    }
+
+    var picker = f7.picker.create(f7PickerConfig)
+
+    if ( defaultValue ) {
+        onValueSet(picker, defaultValue, getDisplayValueFromValue(defaultValue))
+    }
+
+    picker.on('change', function(picker, value, displayValue){
+        onValueSet(picker, value, displayValue)
+    })
+
+    if ( config.triggerElement ){
+        $(config.triggerElement).on('click', function(){
+            if ( !picker.destroyed ){
+                picker.open()
+            }
+        })
+    }
+
+    return picker
+}
+```
