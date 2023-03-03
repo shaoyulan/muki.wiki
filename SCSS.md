@@ -1,4 +1,26 @@
 
+## 設定scrollbar style
+
+```SCSS
+@mixin scrollbar-style{
+    &::-webkit-scrollbar-track{
+        border-radius: 3.5px;
+        background-color: none;
+    }
+
+    &::-webkit-scrollbar{
+        width: 3px;
+        height: 3px;
+        background-color: #F5F5F5;
+    }
+
+    &::-webkit-scrollbar-thumb{
+        background-color: #999AA4;
+        border-radius: 3.5px;
+    }
+}
+```
+
 ## 移除chrome autocomplete背景色
 
 ```SCSS
