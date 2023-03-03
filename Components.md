@@ -1,3 +1,4 @@
+# 表單
 
 ## FormItem
 
@@ -5,9 +6,9 @@
 <FormItem></FormItem>
 ```
 
-## UInput
+## BaseInput
 ```Vue
-<UInput></UInput>
+<BaseInput></BaseInput>
 ```
 
 ## BaseRadio
@@ -20,6 +21,11 @@
 <BaseCheckbox></BaseCheckbox>
 ```
 
+## UInput
+```Vue
+<UInput></UInput>
+```
+
 ## URadio
 ```Vue
 <URadio></URadio>
@@ -29,6 +35,8 @@
 ```Vue
 <UCheckbox></UCheckbox>
 ```
+
+# 其他
 
 ## TextEditorBlock
 ```Vue
